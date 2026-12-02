@@ -53,7 +53,7 @@ class TowerPage extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(picture.asset, width: 72, height: 72, fit: BoxFit.cover),
+                          child: Image.asset(picture.asset, width: 72, height: 72, fit: BoxFit.cover, excludeFromSemantics: true),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -92,8 +92,8 @@ class TowerPage extends StatelessWidget {
                           width: 72,
                           height: 72,
                           child: bytes == null
-                              ? const ColoredBox(color: Color(0xFFE7E0D6), child: Icon(Icons.photo))
-                              : Image.memory(bytes, fit: BoxFit.cover),
+                              ? const ExcludeSemantics(child: ColoredBox(color: Color(0xFFE7E0D6), child: Icon(Icons.photo)))
+                              : Image.memory(bytes, fit: BoxFit.cover, excludeFromSemantics: true),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -188,7 +188,7 @@ class _MemoryView extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
-            child: Image.memory(bytes),
+            child: Image.memory(bytes, semanticLabel: caption.isEmpty ? 'Memory photo' : caption),
           ),
           const SizedBox(height: 12),
           Text(caption.isEmpty ? 'No caption' : caption, style: Theme.of(context).textTheme.titleLarge),
@@ -214,7 +214,7 @@ class _PictureFloor extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(20),
-            child: Image.asset(picture.asset),
+            child: Image.asset(picture.asset, semanticLabel: picture.title),
           ),
           const SizedBox(height: 12),
           Text(picture.blurb),

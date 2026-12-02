@@ -62,7 +62,13 @@ class _ShellState extends State<Shell> {
                 child: WingsCrewHomeLink(
                   child: ClipRRect(
                     borderRadius: BorderRadius.all(Radius.circular(12)),
-                    child: Image(image: AssetImage('assets/art/logo.jpg'), width: 56, height: 56, fit: BoxFit.cover),
+                    child: Image(
+                      image: AssetImage('assets/art/logo.jpg'),
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
                   ),
                 ),
               ),
@@ -174,7 +180,9 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 for (var i = 0; i < 3; i++)
                   Padding(
                     padding: const EdgeInsets.all(4),
-                    child: Icon(Icons.circle, size: 8, color: i == _index ? Theme.of(context).colorScheme.primary : Colors.grey),
+                    child: ExcludeSemantics(
+                      child: Icon(Icons.circle, size: 8, color: i == _index ? Theme.of(context).colorScheme.primary : Colors.grey),
+                    ),
                   ),
               ],
             ),

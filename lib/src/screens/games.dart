@@ -311,7 +311,9 @@ class _PairwellBoardState extends State<PairwellBoard> {
           itemCount: _faces.length,
           itemBuilder: (context, index) {
             final show = _peek || _up[index] || _matched[index];
-            return InkWell(
+            final face = !show ? 'face down' : (_matched[index] ? 'matched' : 'face up');
+            return _TapTile(
+              label: 'Card ${index + 1}, $face',
               onTap: () => _tap(index),
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -469,7 +471,8 @@ class _BeaconBoardState extends State<BeaconBoard> {
               crossAxisSpacing: 12,
               children: [
                 for (var i = 0; i < 4; i++)
-                  InkWell(
+                  _TapTile(
+                    label: 'Beacon ${i + 1}',
                     onTap: () => _tap(i),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -597,7 +600,8 @@ class _LatticeBoardState extends State<LatticeBoard> {
               itemCount: widget.grid * widget.grid,
               itemBuilder: (context, index) {
                 final on = (_show && _lit.contains(index)) || _picked.contains(index);
-                return InkWell(
+                return _TapTile(
+                  label: on ? 'Rune ${index + 1}, lit' : 'Rune ${index + 1}',
                   onTap: () => _tap(index),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
@@ -724,13 +728,16 @@ class _GlanceBoardState extends State<GlanceBoard> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
-        return GestureDetector(
-          onTapUp: changed ? (details) => _hit(details.localPosition, size) : null,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: CustomPaint(
-              painter: GlancePainter(showAlts: changed, alts: _alts),
-              child: const SizedBox.expand(),
+        return Semantics(
+          label: changed ? 'Changed scene' : 'Original scene',
+          child: GestureDetector(
+            onTapUp: changed ? (details) => _hit(details.localPosition, size) : null,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: CustomPaint(
+                painter: GlancePainter(showAlts: changed, alts: _alts),
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
         );
@@ -1077,7 +1084,8 @@ class _OddlingBoardState extends State<OddlingBoard> {
                 final odd = index == _odd;
                 final icon = odd && !colorShift && !hard ? _icons[(_icon + 1) % _icons.length] : _icons[_icon];
                 final color = odd && (colorShift || hard) ? const Color(0xFFE85D4C) : const Color(0xFF0F766E);
-                return InkWell(
+                return _TapTile(
+                  label: 'Tile ${index + 1}',
                   onTap: () => _tap(index),
                   child: DecoratedBox(
                     decoration: BoxDecoration(color: const Color(0xFFFFF8EF), borderRadius: BorderRadius.circular(12)),
@@ -1336,7 +1344,8 @@ class _WaymarkBoardState extends State<WaymarkBoard> {
               itemCount: widget.grid * widget.grid,
               itemBuilder: (context, index) {
                 final on = _show == index || (_input && _path.take(_cursor).contains(index));
-                return InkWell(
+                return _TapTile(
+                  label: on ? 'Route tile ${index + 1}, lit' : 'Route tile ${index + 1}',
                   onTap: () => _tap(index),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
@@ -1452,6 +1461,26 @@ class _BreathBoardState extends State<BreathBoard> with SingleTickerProviderStat
           ),
         );
       },
+    );
+  }
+}
+
+/// A picture or color cell with no visible words. The label is for screen readers.
+class _TapTile extends StatelessWidget {
+  const _TapTile({required this.label, required this.onTap, required this.child});
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(onTap: onTap, child: child),
     );
   }
 }

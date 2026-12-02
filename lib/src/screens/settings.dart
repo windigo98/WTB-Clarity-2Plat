@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../services/display_mode.dart';
 import '../services/download.dart';
 import '../services/pick_file.dart';
 import '../state/app_state.dart';
@@ -57,12 +58,15 @@ class _SettingsPageState extends State<SettingsPage> {
             child: FilledButton(onPressed: () => state.setName(_name.text), child: const Text('Save name')),
           ),
           const SizedBox(height: 16),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Habit reminder'),
-            subtitle: const Text('Saved on this device. Phone alerts arrive when the mobile apps ship.'),
-            value: state.data.profile.remindHabits,
-            onChanged: (value) => state.setReminder(enabled: value, time: _time.text),
+          Material(
+            type: MaterialType.transparency,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Habit reminder'),
+              subtitle: const Text('Saved on this device. Phone alerts arrive when the mobile apps ship.'),
+              value: state.data.profile.remindHabits,
+              onChanged: (value) => state.setReminder(enabled: value, time: _time.text),
+            ),
           ),
           TextField(
             controller: _time,
@@ -122,6 +126,10 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
           const SizedBox(height: 6),
           const Text('Large photo backups can be several MB. Older files still load, but they may not include photos.'),
+          if (!isRunningStandalone()) ...const [
+            SizedBox(height: 16),
+            KeepProgressCard(),
+          ],
           const SizedBox(height: 24),
           Text('About', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 8),
@@ -193,6 +201,37 @@ class _SettingsPageState extends State<SettingsPage> {
 
   void _say(BuildContext context, String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+}
+
+class KeepProgressCard extends StatelessWidget {
+  const KeepProgressCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const heading = TextStyle(fontWeight: FontWeight.w800);
+    return SoftCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('Keep your progress', style: TextStyle(fontFamily: 'Cinzel', fontWeight: FontWeight.w700, fontSize: 20)),
+          const SizedBox(height: 8),
+          const Text('iPhone', style: heading),
+          const SizedBox(height: 4),
+          const Text(
+            '1. Open this app in Safari (not inside another app\'s browser). 2. Tap the Share button. 3. Tap Add to Home Screen, then Add. 4. Open WTB Clarity 2plat from the new icon.',
+          ),
+          const SizedBox(height: 8),
+          const Text('Android', style: heading),
+          const SizedBox(height: 4),
+          const Text('Chrome menu, then Install app or Add to Home screen, then open from the icon.'),
+          const SizedBox(height: 8),
+          const Text(
+            'Your habits stay on this phone. Use Export data before you switch phones, then Import / restore on the new phone.',
+          ),
+        ],
+      ),
+    );
   }
 }
 

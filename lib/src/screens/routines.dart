@@ -82,17 +82,20 @@ class _RoutineList extends StatelessWidget {
                 Text('${i + 1}', style: const TextStyle(fontWeight: FontWeight.w800)),
                 const SizedBox(width: 12),
                 Expanded(child: Text(steps[i].label)),
-                IconButton(
+                NamedIconButton(
+                  label: 'Move ${steps[i].label} up',
                   onPressed: () => state.moveStep(slot, i, -1),
-                  icon: const Icon(Icons.arrow_upward),
+                  icon: Icons.arrow_upward,
                 ),
-                IconButton(
+                NamedIconButton(
+                  label: 'Move ${steps[i].label} down',
                   onPressed: () => state.moveStep(slot, i, 1),
-                  icon: const Icon(Icons.arrow_downward),
+                  icon: Icons.arrow_downward,
                 ),
-                IconButton(
+                NamedIconButton(
+                  label: 'Remove ${steps[i].label}',
                   onPressed: () => state.removeStep(slot, steps[i].id),
-                  icon: const Icon(Icons.close),
+                  icon: Icons.close,
                 ),
               ],
             ),
