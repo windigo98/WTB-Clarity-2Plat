@@ -79,6 +79,7 @@ class KeepPage extends StatelessWidget {
 
   Widget _link(BuildContext context, IconData icon, String title, String body, Widget page) {
     return SoftCard(
+      semanticLabel: 'Open ${title.toLowerCase()}',
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)),
       child: Row(
         children: [

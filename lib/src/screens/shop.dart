@@ -78,7 +78,7 @@ class _Tile extends StatelessWidget {
                   padding: const EdgeInsets.only(right: 12),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(16),
-                    child: Image.asset(art, width: 64, height: 64, fit: BoxFit.cover),
+                    child: Image.asset(art, width: 64, height: 64, fit: BoxFit.cover, excludeFromSemantics: true),
                   ),
                 )
               else
@@ -96,7 +96,7 @@ class _Tile extends StatelessWidget {
                         ],
                       ),
                     ),
-                    child: const Icon(Icons.auto_awesome, color: Colors.white),
+                    child: const ExcludeSemantics(child: Icon(Icons.auto_awesome, color: Colors.white)),
                   ),
                 ),
               Expanded(child: Text(item.name, style: const TextStyle(fontFamily: 'Cinzel', fontWeight: FontWeight.w700, fontSize: 18))),

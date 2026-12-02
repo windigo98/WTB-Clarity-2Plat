@@ -98,18 +98,22 @@ class AvatarBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final asset = avatarAsset(id);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFFFE7A3), width: 2),
-        boxShadow: const [BoxShadow(color: Color(0x660F766E), blurRadius: 8, offset: Offset(0, 3))],
-      ),
-      child: ClipOval(
-        child: asset == null
-            ? CustomPaint(size: Size.square(size), painter: AvatarPainter(id))
-            : Image.asset(asset, fit: BoxFit.cover),
+    return Semantics(
+      label: 'Traveler portrait',
+      excludeSemantics: true,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(color: const Color(0xFFFFE7A3), width: 2),
+          boxShadow: const [BoxShadow(color: Color(0x660F766E), blurRadius: 8, offset: Offset(0, 3))],
+        ),
+        child: ClipOval(
+          child: asset == null
+              ? CustomPaint(size: Size.square(size), painter: AvatarPainter(id))
+              : Image.asset(asset, fit: BoxFit.cover, excludeFromSemantics: true),
+        ),
       ),
     );
   }
@@ -123,26 +127,43 @@ class StarRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 3; i++)
-          Icon(
-            i < stars ? Icons.star : Icons.star_border,
-            size: size,
-            color: const Color(0xFFE6A317),
-          ),
-      ],
+    return Semantics(
+      label: '$stars of 3 stars',
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 3; i++)
+            Icon(
+              i < stars ? Icons.star : Icons.star_border,
+              size: size,
+              color: const Color(0xFFE6A317),
+            ),
+        ],
+      ),
     );
   }
 }
 
 class SoftCard extends StatelessWidget {
-  const SoftCard({super.key, required this.child, this.onTap, this.padding});
+  const SoftCard({
+    super.key,
+    required this.child,
+    this.onTap,
+    this.padding,
+    this.semanticLabel,
+    this.asButton = true,
+  });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry? padding;
+
+  /// Screen-reader name. When set, it replaces the words inside the card.
+  final String? semanticLabel;
+
+  /// When the card can be tapped, announce it as a button.
+  final bool asButton;
 
   @override
   Widget build(BuildContext context) {
@@ -167,8 +188,40 @@ class SoftCard extends StatelessWidget {
         ),
       ),
     );
-    if (onTap == null) return card;
-    return _Pressable(onTap: onTap!, child: card);
+    if (onTap == null) {
+      if (semanticLabel == null) return card;
+      return Semantics(label: semanticLabel, container: true, explicitChildNodes: true, child: card);
+    }
+    final pressed = _Pressable(onTap: onTap!, child: card);
+    if (!asButton) return pressed;
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      onTap: onTap,
+      child: pressed,
+    );
+  }
+}
+
+/// An icon-only button with a plain-language name for screen readers and hover.
+class NamedIconButton extends StatelessWidget {
+  const NamedIconButton({super.key, required this.label, required this.icon, required this.onPressed});
+
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: label,
+      excludeFromSemantics: true,
+      child: IconButton(
+        onPressed: onPressed,
+        icon: Icon(icon, semanticLabel: label),
+      ),
+    );
   }
 }
 
@@ -314,7 +367,10 @@ class PicturePiece extends StatelessWidget {
   Widget build(BuildContext context) {
     final col = index % cols;
     final row = index ~/ cols;
-    return DecoratedBox(
+    return Semantics(
+      label: owned ? 'Picture piece ${index + 1}' : 'Hidden picture piece ${index + 1}',
+      excludeSemantics: true,
+      child: DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: glow, width: 2),
@@ -343,6 +399,7 @@ class PicturePiece extends StatelessWidget {
                     width: cols * 100,
                     height: rows * 100,
                     fit: BoxFit.fill,
+                    excludeFromSemantics: true,
                   ),
                 ),
               ),
@@ -356,6 +413,7 @@ class PicturePiece extends StatelessWidget {
         ],
         ),
       ),
+    ),
     );
   }
 }
