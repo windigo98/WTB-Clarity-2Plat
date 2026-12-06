@@ -79,7 +79,12 @@ class TodayPage extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              GestureDetector(
+              Semantics(
+                button: true,
+                label: dailyDone ? 'Daily riddle, done' : 'Play daily riddle',
+                excludeSemantics: true,
+                onTap: () => openGame(context, 'daily', state.featuredDaily),
+                child: GestureDetector(
                 onTap: () => openGame(context, 'daily', state.featuredDaily),
                 child: Row(
                   children: [
@@ -95,6 +100,7 @@ class TodayPage extends StatelessWidget {
                     ),
                     Icon(dailyDone ? Icons.check_circle : Icons.play_arrow, color: const Color(0xFFFFE7A3)),
                   ],
+                ),
                 ),
               ),
             ],
@@ -117,6 +123,7 @@ class TodayPage extends StatelessWidget {
       bottom: [
         const SectionLabel('Along the shore'),
         SoftCard(
+          semanticLabel: 'Open sandcastle',
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CastlePage())),
           child: Row(
             children: [
@@ -149,6 +156,9 @@ class TodayPage extends StatelessWidget {
           ),
         ),
         SoftCard(
+          semanticLabel: steps.isEmpty
+              ? (slot == 'morning' ? 'Morning run, no steps yet' : 'Evening run, no steps yet')
+              : (slot == 'morning' ? 'Open morning run' : 'Open evening run'),
           onTap: steps.isEmpty
               ? null
               : () => Navigator.push(context, MaterialPageRoute(builder: (_) => RoutineRunPage(slot: slot))),
@@ -168,6 +178,7 @@ class TodayPage extends StatelessWidget {
           ),
         ),
         SoftCard(
+          semanticLabel: 'Play ${gameName(featured)}',
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LevelMapPage(gameId: featured))),
           child: Row(
             children: [
@@ -211,7 +222,9 @@ class _HabitRow extends StatelessWidget {
     final state = context.watch<AppState>();
     final checked = state.checkedToday(habit);
     final due = state.dueToday(habit);
+    final checkLabel = checked ? 'Undo ${habit.name}' : 'Check off ${habit.name}';
     return SoftCard(
+      asButton: false,
       onTap: due
           ? () {
               if (checked) {
@@ -223,7 +236,8 @@ class _HabitRow extends StatelessWidget {
           : null,
       child: Row(
         children: [
-          Container(
+          ExcludeSemantics(
+            child: Container(
             width: 46,
             height: 46,
             alignment: Alignment.center,
@@ -236,39 +250,44 @@ class _HabitRow extends StatelessWidget {
               boxShadow: const [BoxShadow(color: Color(0x66064E3B), offset: Offset(0, 3), blurRadius: 0)],
             ),
             child: Text(habit.glyph, style: const TextStyle(fontSize: 22)),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  habit.name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    decoration: checked ? TextDecoration.lineThrough : null,
-                    color: checked ? const Color(0xFF57534E) : null,
+            child: Semantics(
+              label: '${habit.name}, ${checked ? 'done' : 'not done'}',
+              excludeSemantics: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    habit.name,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w800,
+                      decoration: checked ? TextDecoration.lineThrough : null,
+                      color: checked ? const Color(0xFF57534E) : null,
+                    ),
                   ),
-                ),
-                Text(
-                  checked
-                      ? 'Done today. Tap to undo.'
-                      : 'Streak ${state.streakFor(habit)} · best ${habit.bestStreak}',
-                ),
-              ],
+                  Text(
+                    checked
+                        ? 'Done today. Tap to undo.'
+                        : 'Streak ${state.streakFor(habit)} · best ${habit.bestStreak}',
+                  ),
+                ],
+              ),
             ),
           ),
-          IconButton(
-            tooltip: 'Edit habit',
+          NamedIconButton(
+            label: 'Edit ${habit.name}',
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => HabitEditor(habitId: habit.id)),
             ),
-            icon: const Icon(Icons.edit_outlined),
+            icon: Icons.edit_outlined,
           ),
-          IconButton(
+          NamedIconButton(
             key: Key('check-${habit.id}'),
-            tooltip: checked ? 'Undo' : 'Done',
+            label: checkLabel,
             onPressed: due
                 ? () {
                     if (checked) {
@@ -278,7 +297,7 @@ class _HabitRow extends StatelessWidget {
                     }
                   }
                 : null,
-            icon: Icon(checked ? Icons.check_circle : Icons.circle_outlined),
+            icon: checked ? Icons.check_circle : Icons.circle_outlined,
           ),
         ],
       ),

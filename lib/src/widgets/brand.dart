@@ -62,6 +62,7 @@ class ByWingsCrewCredit extends StatelessWidget {
                 image: AssetImage('assets/brand/logo.png'),
                 height: 28,
                 fit: BoxFit.contain,
+                excludeFromSemantics: true,
               ),
               SizedBox(width: 6),
               Text(

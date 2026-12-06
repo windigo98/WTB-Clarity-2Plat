@@ -43,7 +43,7 @@ class _SceneBackdropState extends State<SceneBackdrop> with SingleTickerProvider
               offset: Offset(sin(t * pi * 2) * 10, cos(t * pi * 2) * 6),
               child: Transform.scale(
                 scale: 1.08,
-                child: Image.asset(sceneAsset(widget.scene), fit: BoxFit.cover),
+                child: Image.asset(sceneAsset(widget.scene), fit: BoxFit.cover, excludeFromSemantics: true),
               ),
             ),
             const DecoratedBox(
@@ -121,7 +121,12 @@ class WingsCrewLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return WingsCrewHomeLink(
-      child: Image.asset('assets/art/logo.jpg', height: height, fit: BoxFit.contain),
+      child: Image.asset(
+        'assets/art/logo.jpg',
+        height: height,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+      ),
     );
   }
 }
@@ -398,30 +403,37 @@ class _DockButtonState extends State<_DockButton> {
   @override
   Widget build(BuildContext context) {
     final color = widget.selected ? const Color(0xFFFFE7A3) : const Color(0xFFD7EDE8);
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _scale = 0.92),
-      onTapUp: (_) => setState(() => _scale = 1),
-      onTapCancel: () => setState(() => _scale = 1),
+    return Semantics(
+      button: true,
+      selected: widget.selected,
+      label: widget.label,
+      excludeSemantics: true,
       onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _scale,
-        duration: const Duration(milliseconds: 90),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          decoration: BoxDecoration(
-            color: widget.selected ? const Color(0xFF0F766E) : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-            boxShadow: widget.selected
-                ? const [BoxShadow(color: Color(0x66064E3B), offset: Offset(0, 3), blurRadius: 0)]
-                : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(widget.icon, color: color, size: 22),
-              Text(widget.label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
-            ],
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _scale = 0.92),
+        onTapUp: (_) => setState(() => _scale = 1),
+        onTapCancel: () => setState(() => _scale = 1),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _scale,
+          duration: const Duration(milliseconds: 90),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            decoration: BoxDecoration(
+              color: widget.selected ? const Color(0xFF0F766E) : Colors.transparent,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: widget.selected
+                  ? const [BoxShadow(color: Color(0x66064E3B), offset: Offset(0, 3), blurRadius: 0)]
+                  : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.icon, color: color, size: 22),
+                Text(widget.label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
+              ],
+            ),
           ),
         ),
       ),

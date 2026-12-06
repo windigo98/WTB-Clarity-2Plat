@@ -183,7 +183,7 @@ class SelfiePreviewPage extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.memory(photo, fit: BoxFit.cover),
+                  Image.memory(photo, fit: BoxFit.cover, semanticLabel: 'Selfie preview'),
                   Align(
                     alignment: Alignment.bottomCenter,
                     child: CustomPaint(
@@ -245,18 +245,26 @@ class CastleGalleryPage extends StatelessWidget {
               itemBuilder: (context, index) {
                 final selfie = state.data.selfies[index];
                 final bytes = state.images[selfie.imageId];
-                return InkWell(
-                  onTap: bytes == null
-                      ? null
-                      : () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => _SelfieView(bytes: bytes, id: selfie.id)),
-                          ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: bytes == null
-                        ? const ColoredBox(color: Color(0xFFE7E0D6), child: Icon(Icons.image_not_supported))
-                        : Image.memory(bytes, fit: BoxFit.cover),
+                final open = bytes == null
+                    ? null
+                    : () => Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => _SelfieView(bytes: bytes, id: selfie.id)),
+                        );
+                return Semantics(
+                  button: open != null,
+                  enabled: open != null,
+                  label: 'Open saved selfie ${index + 1}',
+                  excludeSemantics: true,
+                  onTap: open,
+                  child: InkWell(
+                    onTap: open,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: bytes == null
+                          ? const ColoredBox(color: Color(0xFFE7E0D6), child: Icon(Icons.image_not_supported))
+                          : Image.memory(bytes, fit: BoxFit.cover, excludeFromSemantics: true),
+                    ),
                   ),
                 );
               },
@@ -276,13 +284,13 @@ class _SelfieView extends StatelessWidget {
     return ClarityPage(
       title: 'Saved selfie',
       actions: [
-        IconButton(
-          tooltip: 'Download',
+        NamedIconButton(
+          label: 'Download selfie',
           onPressed: () => downloadBytes(bytes, 'clarity-$id.jpg', 'image/jpeg'),
-          icon: const Icon(Icons.download),
+          icon: Icons.download,
         ),
       ],
-      body: Center(child: Image.memory(bytes)),
+      body: Center(child: Image.memory(bytes, semanticLabel: 'Saved selfie')),
     );
   }
 }
