@@ -19,7 +19,7 @@ class CopyrightFooter extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 2, 12, 4),
       child: WingsCrewText(
-        '© 2026 WingsCrew. All rights reserved.',
+        '© 2027 WingsCrew. All rights reserved.',
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: 11,
