@@ -5,6 +5,7 @@ import 'package:wtb_clarity/src/data/store.dart';
 import 'package:wtb_clarity/src/screens/settings.dart';
 import 'package:wtb_clarity/src/services/gateways.dart';
 import 'package:wtb_clarity/src/state/app_state.dart';
+import 'package:wtb_clarity/src/widgets/common.dart';
 
 void main() {
   testWidgets('today lists the first habit and checks it in', (tester) async {
@@ -71,5 +72,18 @@ void main() {
       findsOneWidget,
     );
     semantics.dispose();
+  });
+
+  testWidgets('copyright footer shows the 2027 WingsCrew notice', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: CopyrightFooter()),
+      ),
+    );
+    expect(
+      find.text('© 2027 WingsCrew. All rights reserved.', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.textContaining('2026', findRichText: true), findsNothing);
   });
 }
